@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standby 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #050505;
+            font-family: 'Nunito', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time {
+            position: absolute;
+            color: #A7D2FF;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 15em;
+            font-weight: 800;
+        }
+
+        .date {
+            position: absolute;
+            color: #A7D2FF;
+            bottom: 350px;
+            left: 85%;
+            transform: translateX(-50%);
+            font-size: 3em;
+            font-weight: 700;
+        }
+
+        .temp {
+            position: absolute;
+            color: #A7D2FF;
+            top: 100px;
+            right: 30px;
+            font-size: 1.5em;
+            font-weight: 800;
+        }
+
+        @media (max-width: 1200px) {
+            .time { font-size: 15em; left: 40%; }
+            .date { font-size: 2em; }
+            .temp { font-size: 3em; bottom: 10%; right: 10%; }
+        }
+
+        @media (max-width: 600px) {
+            .time { font-size: 6em; }
+            .date { font-size: 1.5em; }
+            .temp { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="time"></div>
+    <div class="date"></div>
+    <div class="temp"></div>
+    <div class="nosleep" style="display:none;"></div>
+    <script>
+        function updatetime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.querySelector('.time').textContent = `${hours}:${minutes}`;
+        }
+
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'short', day: 'numeric' };
+            const formattedDate = now.toLocaleDateString('fr-FR', options).toUpperCase();
+            document.querySelector('.date').textContent = formattedDate;
+        }
+
+        async function updateWeather() {
+            const url = "https://api.open-meteo.com/v1/forecast?latitude=44.84&longitude=-0.58&current_weather=true";
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const temp = Math.round(data.current_weather.temperature);
+                document.querySelector(".temp").textContent = temp + "°C";
+            } catch (e) {
+                document.querySelector(".temp").textContent = "Météo indisponible";
+            }
+        }
+
+        function preventSleep() {
+            const video = document.createElement('video');
+            video.src = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm';
+            video.loop = true;
+            video.muted = true;
+            video.play();
+            document.querySelector('.nosleep').appendChild(video);
+        }
+
+        updatetime();
+        updateDate();
+        updateWeather();
+        setInterval(updatetime, 1000);
+        setInterval(updateDate, 60000);
+        setInterval(updateWeather, 600000);
+    </script>
+</body>
+</html>
